@@ -89,12 +89,13 @@ def _(X_train, plt, y_train):
     for i in range(num_images):
         row = X_train[i]
         label = y_train[i]
-    
+
         image = row.reshape(28,28)  # Note that we reshape the row into a 28X28 pixel image
         plt.subplot(1, num_images, i+1)
         plt.title(label, fontdict={'fontsize': 30})
         plt.axis('off')
         plt.imshow(image, cmap='gray')
+        plt.show()
     return
 
 
@@ -134,8 +135,8 @@ def _(mo):
 
 
 @app.cell
-def _(np, y_train):
-    num_classes = int(np.unique(y_train).size)
+def _():
+    num_classes = 25 #int(np.unique(y_train).size)
     print(f"Number of classes: {num_classes}")
     return (num_classes,)
 
@@ -177,7 +178,13 @@ def _(nn, num_classes, torch):
 
 @app.cell
 def _(model):
-    model.summary()
+    print(f"Total parameters: {sum(p.numel() for p in model.parameters())}")
+    return
+
+
+@app.cell
+def _(model):
+    model
     return
 
 

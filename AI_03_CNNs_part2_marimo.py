@@ -56,6 +56,12 @@ def _():
 
 
 @app.cell
+def _(torch):
+    torch.cuda.is_available()
+    return
+
+
+@app.cell
 def _(np, pd):
     sign_train = pd.read_csv("data/sign_mnist/sign_mnist_train.csv")
     sign_test = pd.read_csv("data/sign_mnist/sign_mnist_test.csv")
@@ -66,7 +72,7 @@ def _(np, pd):
     y_test = sign_test['label'].to_numpy(dtype=np.int64)
     X_test = sign_test.drop(columns='label').to_numpy(dtype=np.float32) / 255
 
-    num_classes = int(np.unique(y_train).size)
+    num_classes = 25
     return X_test, X_train, num_classes, y_test, y_train
 
 
@@ -120,20 +126,20 @@ def _(nn, num_classes, torch):
                 nn.Conv2d(1, 75, kernel_size=3, padding='same'),
                 nn.BatchNorm2d(75),
                 nn.ReLU(),
-                nn.MaxPool2d(2, stride=2),
+                nn.MaxPool2d(2, stride=2), # 28x28 --> 14x14
                 nn.Conv2d(75, 50, kernel_size=3, padding='same'),
                 nn.ReLU(),
                 nn.Dropout(0.2),
                 nn.BatchNorm2d(50),
-                nn.MaxPool2d(2, stride=2),
+                nn.MaxPool2d(2, stride=2), # 14x14 --> 7x7
                 nn.Conv2d(50, 25, kernel_size=3, padding='same'),
                 nn.ReLU(),
                 nn.BatchNorm2d(25),
-                nn.MaxPool2d(2, stride=2),
+                nn.MaxPool2d(2, stride=2), # 7x7 --> 3x3
             )
             self.classifier = nn.Sequential(
                 nn.Flatten(),
-                nn.Linear(25 * 4 * 4, 512),
+                nn.Linear(25 * 3 * 3, 512),
                 nn.ReLU(),
                 nn.Dropout(0.3),
                 nn.Linear(512, num_classes),
@@ -152,13 +158,7 @@ def _(nn, num_classes, torch):
 
 @app.cell
 def _(model):
-    model.summary()
-    return
-
-
-@app.cell
-def _(model):
-    model.compile(loss="categorical_crossentropy", metrics=["accuracy"])
+    model
     return
 
 
